@@ -111,8 +111,8 @@ export async function spoPosts(board) {
         body: new URLSearchParams({ idx: String(r.idx) }),
       });
       const m = html.match(/<div id="content">([\s\S]*?)<\/div>\s*<\/div>\s*<div class="btn/i) || html.match(/<div id="content">([\s\S]*?)<\/div>/i);
-      if (m && m[1].trim()) r.content = m[1];
-    } catch { /* 상세 조회 실패 시 기존처럼 빈 본문 */ }
+      if (m && m[1].trim()) { r.content = m[1]; r._detail = 'ok'; } else r._detail = 'failed';
+    } catch { r._detail = 'failed'; /* 상세 조회 실패 → 빈 본문. 감시 쪽에서 이 글은 이번 실행에 건너뛴다(해시 흔들림 방지) */ }
   }));
   return rows.map(r => {
     const files = [r.file_a, r.file_b, r.file_c];
@@ -135,6 +135,7 @@ export async function spoPosts(board) {
       key: `spo${up_id}:${r.idx}`, source: 'spo', poolId: board.poolId, poolName: board.poolName,
       id: String(r.idx), title: String(r.sbjt || '').trim(), date, url: spoPostUrl(up_id, r.idx),
       bodyHtml: r.content || '', attachments, images: bodyImages(r.content, SPO + '/'),
+      bodyFromDetail: r._detail === 'ok', detailFailed: r._detail === 'failed',
     };
   });
 }

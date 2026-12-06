@@ -188,8 +188,17 @@ export async function watchNotices({ site, log = console.log, today = new Date()
   for (const p of posts) {
     if (p.error) continue;
     if (only && !only.test(`${p.key} ${p.poolName} ${p.title}`)) continue;
-    const h = postHash(p);
     const old = state.posts[p.key];
+    // 목록 API가 본문을 비워 줘서 상세 페이지를 다시 받는 글: 상세 조회가 실패한 날은 본문이 빈 채로 와서
+    // 해시가 흔들린다(실패한 날·성공한 날마다 '수정됨'). 이미 본 글이면 이번 실행에선 그대로 둔다.
+    if (p.detailFailed && old) continue;
+    const h = postHash(p);
+    // 2026-11-26: 상세 재조회(17ade21)가 처음 돌면서 예전에 빈 본문으로 기록된 글 20개가 전부 '수정됨'으로 다시 잡혔다.
+    // 게시판에서 고친 게 아니라 우리가 본문을 새로 채운 것뿐이므로, 옛 해시가 '빈 본문' 해시와 같으면 해시만 갱신하고 상태는 유지한다.
+    if (old && old.hash !== h && p.bodyFromDetail && old.hash === postHash({ ...p, bodyHtml: '', images: [] })) {
+      old.hash = h;
+      continue;
+    }
     const edited = old && old.hash !== h;
     const retryNoKey = old && old.status === 'no-key' && hasKey;
     if (old && !edited && !retryNoKey && !only) continue;
