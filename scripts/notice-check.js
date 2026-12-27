@@ -115,7 +115,7 @@ async function main() {
   const holidayMissing = holidayInfo?.missing?.length || 0;
   const holidayExtra = holidayInfo?.extra?.length || 0;
   const w = watch;
-  const alert = w.fresh.length > 0 || w.pending.length > 0 || w.needsImpl.length > 0 || w.manual.length > 0
+  const alert = w.fresh.length > 0 || w.pending.length > 0 || w.needsImpl.length > 0 || w.manual.length > 0 || w.unread?.urgent?.length > 0
     || w.errors.length > 0 || !!w.error || holidayMissing > 0 || holidayExtra > 0;
 
   console.log('\n=== 요약 ===');
@@ -125,6 +125,7 @@ async function main() {
   for (const f of w.fresh) { console.log(`  📢 ${f.poolName} 「${f.title}」`); f.items.forEach(i => console.log(`      ${i.text}`)); }
   for (const f of w.pending) { console.log(`  ⏳ ${f.poolName} 「${f.title}」`); f.items.forEach(i => console.log(`      ${i.text}`)); }
   for (const n of w.needsImpl) console.log(`  🛠 ${n.poolName}: ${n.description}`);
+  for (const u of w.unread?.urgent || []) console.log(`  🚨 ${u.poolName} 「${u.title}」 (${u.date})`);
   for (const m of w.manual) console.log(`  🔎 ${m.poolName} 「${m.title}」 — ${m.reason}`);
   for (const e of w.errors) console.log(`  ⚠️ ${e.pool}: ${e.error}`);
   if (holidayInfo?.official) console.log(`${label} 공휴일: ${holidayInfo.official.map(h => `${h.date.slice(5)} ${h.name}`).join(', ') || '없음'}`);

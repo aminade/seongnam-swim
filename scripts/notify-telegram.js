@@ -45,6 +45,21 @@ function buildMessage() {
     L.push(`⚠️ ${b(`마지막 점검 이후 ${missed}일`)} — 그 사이 올라온 공지를 놓쳤을 수 있습니다.`);
   }
 
+  // ── 급한 공지 (수영장 임시휴장·변경 등, 제목 기준) — 읽음 처리될 때까지 매일 맨 위에 ──
+  // 한 번만 알리면 묻힌다(2026-12: 탄천 50M 재개장 글이 12/18에 왔지만 12/27까지 미반영).
+  const urgent = nc?.watch?.unread?.urgent || [];
+  if (urgent.length) {
+    L.push('');
+    L.push(`🚨 ${b(`급한 공지 ${urgent.length}건 — 바로 확인`)}`);
+    for (const u of urgent.slice(0, 10)) {
+      const [, um, ud] = (u.date || '').match(/^\d{4}-(\d+)-(\d+)/) || [];
+      const when = u.isNew ? ' 🆕' : (um ? i(` (${+um}/${+ud} 글, 아직 안 읽음)`) : '');
+      L.push(`• ${b(u.poolName)} 「${esc(u.title)}」${u.edited ? i(' (수정됨)') : ''}${when} — <a href="${esc(u.url)}">공지 보기</a>`);
+    }
+    if (urgent.length > 10) L.push(i(`외 ${urgent.length - 10}건`));
+    L.push(i('Claude에게 "공지 읽어줘"라고 하면 사이트에 반영해요(그 전까지 매일 다시 알림).'));
+  }
+
   // ── 프로그램 시간표 변경(기존 크롤) ──
   const changed = sc?.changed || [];
   const youthChanged = sc?.youthChanged || [];
@@ -84,7 +99,8 @@ function buildMessage() {
   // ── 무료 모드(AI 미사용·키 문제·크레딧 소진) ──
   // 해석은 못 해도 "운영 관련 새 글"까지는 로컬에서 걸러냈으므로 링크로 안내한다.
   // 같은 글은 한 번만 안내한다(상태에 기록). 크레딧이 채워지면 다음 점검부터 자동으로 해석 모드로 복귀.
-  const selfCheck = w.manual.filter(m => m.selfCheck);
+  const urgentUrls = new Set(urgent.map(u => u.url));
+  const selfCheck = w.manual.filter(m => m.selfCheck && !urgentUrls.has(m.url));
   const manual = w.manual.filter(m => !m.selfCheck);
   if (w.aiBlockedKind === 'credit') {
     L.push('');
@@ -160,7 +176,7 @@ function buildMessage() {
   addFails(w.errors, '공지');
   const errs = [...failStages].map(([pool, stages]) => `${pool}(${[...stages].join('·')})`);
 
-  const anyAlert = !!(changed.length || youthChanged.length || w.fresh.length || w.pending.length || w.needsImpl.length || w.manual.length || w.error || hi?.missing?.length || hi?.extra?.length || errs.length || missed);
+  const anyAlert = !!(urgent.length || changed.length || youthChanged.length || w.fresh.length || w.pending.length || w.needsImpl.length || w.manual.length || w.error || hi?.missing?.length || hi?.extra?.length || errs.length || missed);
 
   // ── 이상 없음 (월초 다이제스트에서만 표기; 알림만 모드에선 애초에 발송 안 함) ──
   if (isMonthly && !anyAlert) { L.push(''); L.push('✅ 시간표·공지 이상 없음'); }

@@ -1,4 +1,6 @@
 name: 수영장 시간표 점검
+# 테스트 실행은 이름을 달리해 '마지막 정상 점검'(누락 배너·runner-watch)에서 빠지게 한다.
+run-name: ${{ (inputs.dry_run || inputs.test_script != '' || inputs.only != '') && '테스트 — 수영장 시간표 점검' || '수영장 시간표 점검' }}
 
 on:
   # 매일 밤 9시(KST) 점검. 시각은 맥의 launchd가 잡는다(scripts/mac/com.seongnam-swim.nightly.plist).
@@ -50,17 +52,18 @@ jobs:
 
       # 맥이 24시간 넘게 꺼져 있으면 GitHub이 대기 중인 실행을 취소해 점검이 통째로 누락된다.
       # 직전 실행 시각을 알려 두면 알림에 "N일 누락" 배너를 띄울 수 있다.
+      # 취소된 실행도 status는 completed라서 반드시 conclusion==success만 센다(2026-12-22~25 취소 4회 때 배너가 안 떴다).
       - name: 직전 실행 시각 조회
         id: last
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          PREV=$(gh run list --workflow=update-schedule.yml --limit 5 \
-                   --json databaseId,startedAt,status \
-                   --jq "[.[] | select(.status==\"completed\" and .databaseId != ${{ github.run_id }})] | .[0].startedAt // empty")
+          PREV=$(gh run list --workflow=update-schedule.yml --limit 60 \
+                   --json databaseId,startedAt,conclusion,displayTitle \
+                   --jq "[.[] | select(.conclusion==\"success\" and .databaseId != ${{ github.run_id }} and (.displayTitle | startswith(\"테스트\") | not))] | .[0].startedAt // empty")
           echo "prev_run_at=$PREV" >> "$GITHUB_OUTPUT"
-          echo "직전 완료 실행: ${PREV:-없음}"
+          echo "직전 정상 실행: ${PREV:-없음}"
 
       - uses: actions/setup-node@v4
         with:

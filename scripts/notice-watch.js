@@ -19,6 +19,7 @@ import { homedir } from 'os';
 import { dirname, join } from 'path';
 import { collectPosts, htmlToText } from './notice-sources.js';
 import { extractPostText, collectPostImages } from './notice-extract.js';
+import { isUrgent } from './notice-urgent.js';
 import { aiEnabled, interpretNotice, verifyClaims, estimateCost, NOTICE_MODEL } from './notice-ai.js';
 
 export const STATE_PATH = process.env.NOTICE_STATE || join(homedir(), '.swim-notice', 'state.json');
@@ -312,6 +313,8 @@ export async function watchNotices({ site, log = console.log, today = new Date()
 
   // 안 읽은 글(누적): 상태 파일에서 'no-key'로 남아 있는 것. 사람이 확인하면 줄어든다.
   const unreadList = Object.values(state.posts).filter(e => e.status === 'no-key');
-  const unread = { count: unreadList.length, oldest: unreadList.map(e => e.date).filter(Boolean).sort()[0] || null };
+  const urgent = unreadList.filter(isUrgent).sort((a, b) => (a.date < b.date ? 1 : -1))
+    .map(({ title, date, poolName, url, edited, seenAt }) => ({ title, date, poolName, url, edited, isNew: seenAt === todayStr }));
+  const unread = { count: unreadList.length, oldest: unreadList.map(e => e.date).filter(Boolean).sort()[0] || null, urgent };
   return { firstRun, hasKey, unread, aiBlocked, aiBlockedKind, deferred, credit, model: NOTICE_MODEL, fresh, pending, needsImpl, manual, errors, stats };
 }

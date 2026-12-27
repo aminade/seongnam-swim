@@ -17,6 +17,9 @@
 - 위치 `~/actions-runner/`, 로그인하면 자동 실행(`~/Library/LaunchAgents/actions.runner.aminade-seongnam-swim.seongnam-mac.plist`).
 - 상태: `gh api repos/aminade/seongnam-swim/actions/runners`
 
+- 러너가 죽거나 맥이 꺼져 밤 점검이 안 돌면 텔레그램 🔌 알림이 온다(`.github/workflows/runner-watch.yml`, GitHub 서버에서 실행). 2026-12-22~27에 러너가 꺼진 걸 아무도 몰랐던 일 때문에 추가.
+- 재시작: `launchctl kickstart -k gui/$(id -u)/actions.runner.aminade-seongnam-swim.seongnam-mac`
+
 ## ② 예약 실행 (사용자 LaunchAgent)
 - `com.seongnam-swim.*.plist` 3개 → `~/Library/LaunchAgents/`에 설치됨. 정해진 시각에 `trigger.sh`가 GitHub 워크플로를 즉시 실행시킨다.
 - GitHub 자체 예약(cron)은 4시간 넘게 밀린 적이 있어서 쓰지 않는다.

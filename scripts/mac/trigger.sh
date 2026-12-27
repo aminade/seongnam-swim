@@ -13,3 +13,7 @@ LOG="$HOME/.swim-notice/trigger.log"
 mkdir -p "$(dirname "$LOG")"
 echo "[$(date '+%F %T')] trigger $*" >> "$LOG"
 gh workflow run "$1" --repo aminade/seongnam-swim "${@:2}" >> "$LOG" 2>&1 || echo "[$(date '+%F %T')] 실패: $1" >> "$LOG"
+# 밤 점검 감시(runner-watch.yml)는 GitHub 예약이라, 저장소에 60일간 커밋이 없으면 꺼진다. 밤마다 켜 둔다(이미 켜져 있으면 변화 없음).
+if [ "$1" = "update-schedule.yml" ]; then
+  gh api -X PUT "repos/aminade/seongnam-swim/actions/workflows/runner-watch.yml/enable" >> "$LOG" 2>&1 || echo "[$(date '+%F %T')] 감시 켜기 실패" >> "$LOG"
+fi
