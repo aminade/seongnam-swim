@@ -10,6 +10,7 @@
  */
 
 import { readFileSync, existsSync } from 'fs';
+import { regularCheckDue } from './notice-urgent.js';
 
 const TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const CHAT_ID = process.env.TELEGRAM_CHAT_ID;
@@ -111,18 +112,21 @@ function buildMessage() {
     L.push(`🔑 ${b('AI 해석 불가')} — 링크 안내로 전환했어요.`);
     L.push(`   ↳ ${esc(String(w.aiBlocked).slice(0, 200))}`);
   }
-  if (selfCheck.length) {
+  // 급하지 않은 새 글은 알리지 않는다(2026-12-27 사용자 요청: 한 달 30~45건은 너무 많다). 아래 정기 확인 안내로 묶는다.
+  // AI를 켰다가 막힌 경우에만 링크 목록을 보여준다.
+  if (w.aiBlocked && selfCheck.length) {
     L.push('');
     L.push(`📄 ${b(`확인할 새 공지 ${selfCheck.length}건`)}`);
     for (const m of selfCheck.slice(0, 12)) L.push(`• ${b(m.poolName)} 「${esc(m.title)}」 — ${link(m)}`);
     if (selfCheck.length > 12) L.push(i(`외 ${selfCheck.length - 12}건 (다음 점검에서 다시 알리지 않아요)`));
     L.push(i('휴장·운영 변경이 있으면 알려주세요. 사이트에 반영합니다.'));
   }
-  // 누적 안 읽은 글 수 — 얼마나 밀렸는지 가늠하고, 쌓였다 싶으면 Claude에게 확인을 맡긴다.
-  if (w.unread?.count > 0) {
+  // 정기 확인 안내(20일·말일). 다음 달 시간표가 대개 10~24일에 올라온다. 평소엔 건수도 보여주지 않는다.
+  const regular = w.unread?.count > 0 && regularCheckDue(process.env.PREV_RUN_AT);
+  if (regular) {
     L.push('');
-    const [, om, od] = (w.unread.oldest || '').match(/^\d{4}-(\d+)-(\d+)/) || [];
-    L.push(`📚 ${b(`안 읽은 공지 누적 ${w.unread.count}건`)}${om ? ` (${+om}/${+od}~)` : ''}`);
+    L.push(`📅 ${b('정기 공지 확인일')} — 다음 달 시간표를 확인할 때예요.`);
+    L.push(`Claude에게 "공지 읽어줘"라고 해주세요. 모아 둔 글 ${w.unread.count}건은 Claude가 읽어요.`);
   }
   if (manual.length) {
     L.push('');
@@ -176,7 +180,7 @@ function buildMessage() {
   addFails(w.errors, '공지');
   const errs = [...failStages].map(([pool, stages]) => `${pool}(${[...stages].join('·')})`);
 
-  const anyAlert = !!(urgent.length || changed.length || youthChanged.length || w.fresh.length || w.pending.length || w.needsImpl.length || w.manual.length || w.error || hi?.missing?.length || hi?.extra?.length || errs.length || missed);
+  const anyAlert = !!(urgent.length || changed.length || youthChanged.length || w.fresh.length || w.pending.length || w.needsImpl.length || manual.length || (w.aiBlocked && selfCheck.length) || regular || w.error || hi?.missing?.length || hi?.extra?.length || errs.length || missed);
 
   // ── 이상 없음 (월초 다이제스트에서만 표기; 알림만 모드에선 애초에 발송 안 함) ──
   if (isMonthly && !anyAlert) { L.push(''); L.push('✅ 시간표·공지 이상 없음'); }

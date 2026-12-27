@@ -1,5 +1,5 @@
 // 급한 공지 분류 — 2026년 실제 공지 제목으로 확인. 실행: node scripts/test/notice-urgent.test.js
-import { isUrgent } from '../notice-urgent.js';
+import { isUrgent, regularCheckDue } from '../notice-urgent.js';
 const YES = [
   '탄천종합운동장 50M 수영장 임시 운영 안내', '판교유스센터 수영장 임시 휴장 안내(12/23)', '탄천종합운동장 50M 수영장 휴장 안내',
   '황새울국민체육센터 임시휴장 안내', '황새울국민체육센터 일일자유수영 임시 휴장 안내', '성남종합스포츠센터 10월24일(토) 임시휴장 안내',
@@ -20,5 +20,14 @@ for (const [list, want] of [[YES, true], [NO, false]]) for (const t of list) {
   const p = typeof t === 'string' ? { title: t } : t;
   if (isUrgent(p) !== want) { bad++; console.log(`❌ ${want ? '급함' : '보통'}이어야 함: ${p.title}`); }
 }
-console.log(bad ? `${bad}건 실패` : `전부 통과(${YES.length + NO.length}건)`);
+const DUE = [ // [직전 정상 점검, 지금, 기대] KST
+  ['2026-12-18T21:00', '2026-12-19T21:00', false], ['2026-12-19T21:00', '2026-12-20T21:00', true], ['2026-12-20T21:00', '2026-12-21T21:00', false],
+  ['2026-12-30T21:00', '2026-12-31T21:00', true], ['2027-02-27T21:00', '2027-02-28T21:00', true], ['2026-12-29T21:00', '2026-12-30T21:00', false],
+  ['2026-12-19T21:00', '2026-12-21T00:40', true],  // 20일 점검이 자정을 넘김
+  ['2026-12-18T21:00', '2026-12-23T21:00', true],  // 20일에 맥이 꺼져 있었음
+  ['2026-12-31T21:00', '2027-01-01T21:00', false], [null, '2026-12-20T21:00', true], [null, '2026-12-21T21:00', false],
+];
+const k = s => new Date(`${s}:00+09:00`);
+for (const [p, n, want] of DUE) if (regularCheckDue(p && k(p).toISOString(), +k(n)) !== want) { bad++; console.log(`❌ 정기 확인일 ${p} → ${n}: 기대 ${want}`); }
+console.log(bad ? `${bad}건 실패` : `전부 통과(${YES.length + NO.length + DUE.length}건)`);
 process.exit(bad ? 1 : 0);

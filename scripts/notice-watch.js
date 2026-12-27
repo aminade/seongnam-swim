@@ -159,7 +159,7 @@ function saveState(state) {
 }
 
 export async function watchNotices({ site, log = console.log, today = new Date() } = {}) {
-  // 2026-10-07: API는 쓰지 않는다(사용자 결정). 새 운영 관련 글은 'no-key'(= 안 읽음)로 쌓고 제목만 텔레그램으로 알린다.
+  // 2026-10-07: API는 쓰지 않는다(사용자 결정). 새 운영 관련 글은 'no-key'(= 안 읽음)로 쌓는다. 텔레그램에는 급한 글(notice-urgent.js)만 바로, 나머지는 20일·말일에 묶어 알린다.
   // 사람이 Claude에게 확인을 맡기면 읽고 'manual-ok'로 바꾼다(scripts/notice-mark-read.js). 다시 쓰려면 NOTICE_USE_AI=1.
   const hasKey = aiEnabled();
   const prev = loadState();
