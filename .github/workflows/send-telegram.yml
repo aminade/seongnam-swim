@@ -1,0 +1,32 @@
+name: 텔레그램 한 통 보내기
+
+# 손으로만 실행한다. 입력한 문구를 그대로(서식 없이) 운영자 텔레그램으로 보낸다.
+#   gh workflow run send-telegram.yml -f text="$(cat 문구.txt)"
+# ⚠️ 공개 저장소라 실행 기록이 공개된다. 문구에 개인정보·비밀값을 넣지 말 것.
+on:
+  workflow_dispatch:
+    inputs:
+      text:
+        description: '보낼 문구(4096자 이내)'
+        type: string
+        required: true
+
+permissions: {}
+
+jobs:
+  send:
+    if: github.repository == 'aminade/seongnam-swim'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 발송
+        env:
+          TEXT: ${{ inputs.text }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          curl -sS --fail-with-body -o res.json "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+            --data-urlencode "text=${TEXT}" \
+            --data-urlencode "disable_web_page_preview=true" || { jq -r .description res.json; exit 1; }
+          jq '{ok, message_id: .result.message_id}' res.json
