@@ -12,6 +12,7 @@ const config = JSON.parse(readFileSync(new URL('../../data/lesson-watch.json', i
 const posts = await spoPosts(spoBoardOf('geumgok'));
 const program = posts.find(p => /10월 강습프로그램 및/.test(p.title));
 const signup = posts.find(p => /10월 강습프로그램 수강신청/.test(p.title));
+if (!program || !signup) { console.log('10월 공지가 게시판 첫 페이지에서 밀려남 — 건너뜀(오프라인 테스트는 lesson-parse-ocr.test.js)'); process.exit(0); }
 let fail = 0;
 const check = (label, got, want) => {
   const ok = JSON.stringify(got) === JSON.stringify(want);

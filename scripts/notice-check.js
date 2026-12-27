@@ -11,7 +11,7 @@
  * 3) 매월 말일: 다음 달 1일 TO-DO.
  *
  * 출력: /tmp/notice-check.json (텔레그램 스텝이 읽음). 알릴 것이 있으면 exit 2.
- * 환경변수: ANTHROPIC_API_KEY(공지 해석), NOTICE_MODEL(기본 claude-sonnet-5), HOLIDAY_API_KEY, SEO_CHANGES_CSV_URL
+ * 환경변수: NOTICE_USE_AI=1 + ANTHROPIC_API_KEY(AI 해석, 기본 꺼짐), HOLIDAY_API_KEY, SEO_CHANGES_CSV_URL
  */
 
 import { writeFileSync } from 'fs';

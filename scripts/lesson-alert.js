@@ -52,10 +52,15 @@ async function send(text) {
   if (!j.ok) throw new Error(`Telegram 발송 실패: ${JSON.stringify(j)}`);
 }
 
-function buildMessage(kind, { month, matches, schedule, programUrl, hasSignupNotice, registered }) {
+function buildMessage(kind, { month, unreadable, matches, schedule, programUrl, hasSignupNotice, registered }) {
   const L = [];
   const kinds = matches.map(m => m.종목).join(', ');
   const headSuffix = { 'signup-eve': ' — 내일 신규 접수', signup: ' — 오늘 신규 접수', lottery: ' — 오늘 추첨 신청 시작' }[kind] || '';
+  if (unreadable) {
+    return [`⭐ ${b(`금곡 ${month}월 강습`)} — 시간표를 못 읽었어요`, '',
+      '공지에서 수영·배드민턴 강습표를 찾지 못했어요. 미개설이 아닐 수 있으니 직접 확인해 주세요.',
+      `<a href="${esc(programUrl)}">${month}월 강습프로그램 보기</a>`].join('\n');
+  }
   if (!matches.length) {
     L.push(`⭐ ${b(`금곡 ${month}월 강습`)} — 관심 강좌 미개설`);
     L.push('');
@@ -140,7 +145,7 @@ async function main() {
   if (!due.length) { console.log('보낼 알림 없음'); return; }
 
   for (const kind of due) {
-    const text = buildMessage(kind, { month: tm.month, matches, schedule, programUrl: program.url, hasSignupNotice: !!signupPost, registered: CONFIG.이미등록 });
+    const text = buildMessage(kind, { month: tm.month, unreadable: !swim.length && !badminton.length, matches, schedule, programUrl: program.url, hasSignupNotice: !!signupPost, registered: CONFIG.이미등록 });
     await send(text);
     if (!forced) mark(kind);
     console.log(`발송: ${kind}`);

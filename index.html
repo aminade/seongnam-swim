@@ -580,8 +580,11 @@ document.addEventListener('DOMContentLoaded', function() {
     const POOLS = [
       { id:'tanchen', name:'탄천종합운동장', area:'분당구 야탑동', url:'https://spo.isdc.co.kr/tan_programGuide.do', closedWeeks:[1,3], closedOnHoliday:'lunar', feature:'50m 풀',
         // 12/1~12/31: 11/5 공지(50M 수영장 전광판 교체 공사 — 50M 강습·월자유·일일자유 중단, 25M 정상운영). 공식 시간표상 25M 일일자유는 토·일·공휴일만 → 평일 슬롯 없음, 주말·공휴일은 25M로 운영.
-        specialSchedules:[{from:'2026-12-01',to:'2026-12-31', feature:'25m 풀 운영 · 50m 휴장', note:'50M 수영장은 12/1~12/31 휴장, 25M 수영장은 정상 운영(자유수영은 토·일·공휴일만)',
-          weekdaySlots:[], noSlotsReason:'50M 수영장은 12/1~12/31 휴장' }],
+        specialSchedules:[{from:'2026-12-01',to:'2026-12-21', feature:'25m 풀 운영 · 50m 휴장', note:'50M 수영장은 12/1~12/21 휴장, 25M 수영장은 정상 운영(자유수영은 토·일·공휴일만)',
+          weekdaySlots:[], noSlotsReason:'50M 수영장은 12/1~12/21 휴장' },
+          // 12/22~12/31: 12/18 공지 '50M 수영장 임시 운영 안내'(n.html?b=03&i=0002644) — 공사 조기 완료로 50M 일일자유 한시 운영. 평일은 09시 회차가 더해져 5회, 토·일·공휴일은 평소와 같음. 50M 어린이 이용 불가.
+          {from:'2026-12-22',to:'2026-12-31', feature:'50m 풀 임시 운영', note:'50M 수영장 공사가 일찍 끝나 12/22~12/31 임시 운영(평일 09시 회차 추가) — 50M 수영장은 어린이 이용 불가',
+          weekdaySlots:[{time:'06:00~07:50',dur:120},{time:'09:00~10:50',dur:120},{time:'12:00~13:50',dur:120},{time:'15:00~16:50',dur:120},{time:'19:00~20:50',dur:120}] }],
         weekdaySlots:[{time:'06:00~07:50',dur:120,note:'상급자·수심 2m'},{time:'12:00~13:50',dur:120},{time:'15:00~16:50',dur:120},{time:'19:00~20:50',dur:120,note:'상급자·수심 2m'}],
         saturdaySlots:[{time:'07:00~08:50',dur:120},{time:'10:00~11:50',dur:120},{time:'13:00~14:50',dur:120},{time:'16:00~17:50',dur:120}],
         sundaySlots:[{time:'09:00~10:50',dur:120},{time:'13:00~14:50',dur:120},{time:'16:00~17:50',dur:120}],
@@ -594,7 +597,10 @@ document.addEventListener('DOMContentLoaded', function() {
       { id:'hwangse', name:'황새울국민체육센터', area:'분당구 수내동', url:'https://spo.isdc.co.kr/programGuide.do', closedWeeks:[1,3], closedOnHoliday:'lunar', extraClosedRanges:[['2026-10-03','2026-10-05']], /* 임시휴장: 10월 강습 공지 PDF·메인 배너(주차구획 재배치 및 주차면 증설공사 10/3~5) */ feature:null,
         // 11/17(화) 16~18시 자유수영 휴장: 11/11 공지(남·여 탈의실 락커 수리, 진행 상황에 따라 변경 가능)
         specialSchedules:[{from:'2026-11-17',to:'2026-11-17', note:'11/17(화) 16~18시 자유수영 휴장(탈의실 락커 수리) — 진행 상황에 따라 변경될 수 있어요',
-          weekdaySlots:[{time:'06:00~06:50',dur:60},{time:'07:00~07:50',dur:60},{time:'10:00~10:50',dur:60},{time:'11:00~11:50',dur:60},{time:'19:00~19:50',dur:60},{time:'20:00~20:50',dur:60}] }],
+          weekdaySlots:[{time:'06:00~06:50',dur:60},{time:'07:00~07:50',dur:60},{time:'10:00~10:50',dur:60},{time:'11:00~11:50',dur:60},{time:'19:00~19:50',dur:60},{time:'20:00~20:50',dur:60}] },
+          // 2027-01-01~: 1월 공지(n.html?b=01&i=0002620) — 06·07·19·20시는 월·화·목·금에 '월 자유수영'(회원제)이 신설되면서 일일자유가 수요일만 남음. 10·11·16·17시는 월~금 그대로.
+          {from:'2027-01-01', note:'평일 06·07·19·20시 일일자유수영은 수요일만 운영(월·화·목·금은 월 자유수영 회원 이용)',
+          weekdaySlots:[{time:'06:00~06:50',dur:60,days:[3]},{time:'07:00~07:50',dur:60,days:[3]},{time:'10:00~10:50',dur:60},{time:'11:00~11:50',dur:60},{time:'16:00~16:50',dur:60},{time:'17:00~17:50',dur:60},{time:'19:00~19:50',dur:60,days:[3]},{time:'20:00~20:50',dur:60,days:[3]}] }],
         weekdaySlots:[{time:'06:00~06:50',dur:60},{time:'07:00~07:50',dur:60},{time:'10:00~10:50',dur:60},{time:'11:00~11:50',dur:60},{time:'16:00~16:50',dur:60},{time:'17:00~17:50',dur:60},{time:'19:00~19:50',dur:60},{time:'20:00~20:50',dur:60}],
         saturdaySlots:[{time:'10:00~11:50',dur:120},{time:'13:00~14:50',dur:120},{time:'16:00~17:50',dur:120}],
         sundaySlots:[{time:'10:00~11:50',dur:120},{time:'13:00~14:50',dur:120},{time:'16:00~17:50',dur:120}],
@@ -643,7 +649,7 @@ document.addEventListener('DOMContentLoaded', function() {
           winter:[{time:'06:30~08:00',dur:90},{time:'09:00~10:30',dur:90},{time:'11:00~12:30',dur:90},{time:'13:30~15:00',dur:90},{time:'15:30~17:00',dur:90}] },
         sundaySlots:[{time:'09:00~10:30',dur:90},{time:'11:00~12:30',dur:90},{time:'13:30~15:00',dur:90},{time:'15:30~17:00',dur:90}],
         weekdayPrice:{adult:3000,teen:2500,child:1900}, weekendPrice:{adult:3000,teen:2500,child:1900}, priceNote:'성남시 관내 거주 만 48개월~만 18세 무료(회원가입 필요)' },  /* 요금: 10월 수영 프로그램 안내문 */
-      { id:'yc_pangyo', name:'판교유스센터', area:'분당구 판교동', url:'https://www.snyouth.or.kr/fmcs/133', closedWeeks:[1,3], closedOnHoliday:'all', feature:'유스센터',
+      { id:'yc_pangyo', name:'판교유스센터', area:'분당구 판교동', url:'https://www.snyouth.or.kr/fmcs/133', closedWeeks:[1,3], extraClosedDates:['2026-12-23'] /* 임시휴장: 온수 조절 밸브 고장 긴급 보수 공지 */, closedOnHoliday:'all', feature:'유스센터',
         // 특별 운영: 11/9 공지 — 11/26(목)부터 별도 안내 시까지 평일 오전 10:00·11:00 임시 자유수영 2타임 추가(정원 80, 요금 동일)
         specialSchedules:[{from:'2026-11-26', note:'평일 오전 임시 자유수영(10시·11시) 운영 중 — 별도 안내 시까지',
           weekdaySlots:[{time:'08:00~08:50',dur:50},{time:'10:00~10:50',dur:50},{time:'11:00~11:50',dur:50},{time:'14:00~14:50',dur:50}] }],
@@ -654,11 +660,18 @@ document.addEventListener('DOMContentLoaded', function() {
         sundaySlots:[{time:'09:00~10:30',dur:90},{time:'11:00~12:30',dur:90},{time:'13:30~15:00',dur:90},{time:'15:30~17:00',dur:90}],
         weekdayPrice:{adult:3000,teen:2500,child:1900}, weekendPrice:{adult:3000,teen:2500,child:1900}, priceNote:'성남시 관내 거주 만 48개월~만 18세 무료(회원가입 필요)' },
       // 수정유스센터: 신축 건물 시범운영 중(2026-07-25~별도 공지시까지). 정식 페이지(fmcs/32) 미반영, 공지사항(fmcs/22)만 근거.
-      { id:'yc_sujeong', name:'수정유스센터', area:'수정구 신흥동', url:'https://www.snyouth.or.kr/fmcs/22?action=read&action-value=7328334a4cc9faa679e34190215a7e1a', closedWeeks:[1,3], extraClosedDates:['2026-10-25'] /* 시범운영 중 일요일 미운영(11/2부터 일요일 일일자유수영 운영) */, closedOnHoliday:'all', startsOn:'2026-07-25', feature:'유스센터 · 시범운영',
+      { id:'yc_sujeong', name:'수정유스센터', area:'수정구 신흥동', url:'https://www.snyouth.or.kr/fmcs/22?action=read&action-value=d4937054bd65a6b27ca14684f7af1729', closedWeeks:[1,3], extraClosedDates:['2026-10-25'] /* 시범운영 중 일요일 미운영(11/2부터 일요일 일일자유수영 운영) */, closedOnHoliday:'all', startsOn:'2026-07-25', feature:'유스센터 · 시범운영',
         // 11/2~: 10/13 공지 '11월 자유수영 일일발권'(표에 '임시자유수영 운영[별도 안내시까지]', 강좌는 '11~12월 한시적 시범운영') — 정식 오픈 공지 없음, 시범운영 지속. 평일 3타임, 주말 4부(90분), 요금 유료. 휴관일은 1·3주 일요일·법정공휴일.
-        specialSchedules:[{from:'2026-11-02', note:'11월 시범운영(임시자유수영, 별도 안내 시까지) — 일일자유수영 유료(관내 청소년 만48개월~만18세 무료·회원가입 필수)',
+        specialSchedules:[{from:'2026-11-02', to:'2026-12-31', priceNote:'', note:'11~12월 시범운영(임시자유수영, 별도 안내 시까지) — 일일자유수영 유료(관내 청소년 만48개월~만18세 무료·회원가입 필수)',
           weekdaySlots:[{time:'10:00~10:50',dur:50},{time:'11:00~11:50',dur:50},{time:'12:00~12:50',dur:50}],
           saturdaySlots:[{time:'09:00~10:30',dur:90},{time:'11:00~12:30',dur:90},{time:'13:30~15:00',dur:90},{time:'15:30~17:00',dur:90}],
+          sundaySlots:[{time:'09:00~10:30',dur:90},{time:'11:00~12:30',dur:90},{time:'13:30~15:00',dur:90},{time:'15:30~17:00',dur:90}],
+          weekdayPrice:{adult:3000,teen:2500,child:1900}, weekendPrice:{adult:3000,teen:2500,child:1900} },
+          // 2027-01-01~: '2027년 1월 수영 프로그램 운영 안내'(fmcs/22 action-value=d4937054bd65a6b27ca14684f7af1729) — 평일 08·12·20시 + 임시 오전 10·11시(초등생존수영 시작 전까지), 토 동절기 5부/하절기 6부, 일 4부. 공지에 '시범운영'·'정식 운영' 표현은 없음.
+          {from:'2027-01-01', feature:'유스센터', priceNote:'', note:'평일 10·11시는 임시 자유수영(2027년 초등생존수영 교육 시작 전까지) — 관내 청소년 만48개월~만18세 무료·회원가입 필수',
+          weekdaySlots:[{time:'08:00~08:50',dur:50},{time:'10:00~10:50',dur:50},{time:'11:00~11:50',dur:50},{time:'12:00~12:50',dur:50},{time:'20:00~20:50',dur:50}],
+          saturdaySlots:{ summer:[{time:'06:30~08:00',dur:90},{time:'09:00~10:30',dur:90},{time:'11:00~12:30',dur:90},{time:'13:30~15:00',dur:90},{time:'15:30~17:00',dur:90},{time:'17:30~19:00',dur:90}],
+            winter:[{time:'06:30~08:00',dur:90},{time:'09:00~10:30',dur:90},{time:'11:00~12:30',dur:90},{time:'13:30~15:00',dur:90},{time:'15:30~17:00',dur:90}] },
           sundaySlots:[{time:'09:00~10:30',dur:90},{time:'11:00~12:30',dur:90},{time:'13:30~15:00',dur:90},{time:'15:30~17:00',dur:90}],
           weekdayPrice:{adult:3000,teen:2500,child:1900}, weekendPrice:{adult:3000,teen:2500,child:1900} }],
         weekdaySlots:[{time:'09:00~10:30',dur:90},{time:'13:30~15:00',dur:90}],
@@ -892,7 +905,9 @@ function nthSunday(y,m,n){ let c=0; for(let d=1;d<=31;d++){ const dt=new Date(y,
             } else {
               html+=`<div class="price"><div class="it"><span>${pool.priceNote||'요금 정보 없음'}</span></div></div>`;
             }
-            if(pr && pool.priceNote) html+=`<div class="pool-note">※ ${pool.priceNote}</div>`;
+            const spNote=(specialFor(pool,selectedDate)||{}).priceNote; // 특별 운영 기간의 요금 문구가 있으면(빈 문자열 포함) 기본 문구 대신 사용
+            const priceNote=spNote!==undefined ? spNote : pool.priceNote;
+            if(pr && priceNote) html+=`<div class="pool-note">※ ${priceNote}</div>`;
           }
           const sp=specialFor(pool,selectedDate);
           if(sp && sp.note) html+=`<div class="pool-note">※ ${sp.note}</div>`;

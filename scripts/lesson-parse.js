@@ -14,14 +14,17 @@ const TIME_RE = /(\d{1,2}):(\d{2})\s*~\s*(\d{1,2}):(\d{2})/;
 const COURSE_RE = /(기초반|기초\d+|초급\d+|중급\d+|상급\d+|고급\d+)/g;
 
 const lines = text => String(text || '').split('\n').map(l => l.trim()).filter(Boolean);
-// "○ 수영(진도수료제)" 처럼 시작해 다음 '○' 항목 전까지
+// 항목 제목. 이미지 공지(2027년 1월)는 OCR이 '○'를 '•'·'0'·'O'로 읽거나 빼먹으므로, 기호 대신 "(…수료제) 강습프로그램"으로도 알아본다.
+const HEAD_RE = /^(?:[○•●◦0O]\s*)?[^\s(]+\s*\([^)]*수료제\)\s*강습\s*프로그램/;
+const headOf = name => new RegExp(`^(?:○\\s*${name}|(?:[•●◦0O]\\s*)?${name}\\s*\\([^)]*수료제)`);
+// "○ 수영(진도수료제)" 처럼 시작해 다음 항목 제목 전까지
 function section(text, startRe, stopRes = []) {
   const ls = lines(text);
   const i = ls.findIndex(l => startRe.test(l));
   if (i === -1) return [];
   const out = [];
   for (let j = i + 1; j < ls.length; j++) {
-    if (/^○/.test(ls[j]) || stopRes.some(r => r.test(ls[j]))) break;
+    if (/^○/.test(ls[j]) || HEAD_RE.test(ls[j]) || stopRes.some(r => r.test(ls[j]))) break;
     out.push(ls[j]);
   }
   return out;
@@ -29,7 +32,7 @@ function section(text, startRe, stopRes = []) {
 
 // 수영(성인) 개설 강좌 → [{hour, time, course}]. 어린이수영 구간은 제외한다.
 export function parseSwimCourses(text) {
-  const ls = section(text, /^○\s*수영/, [/어린이/]);
+  const ls = section(text, headOf('수영'), [/어린이/]);
   const out = [];
   let cur = null;
   for (const l of ls) {
@@ -44,11 +47,14 @@ export function parseSwimCourses(text) {
 
 // 배드민턴 강습 → [{hour, time, days}]
 export function parseBadminton(text) {
-  const ls = section(text, /^○\s*배드민턴/);
+  const ls = section(text, headOf('배드민턴'));
   const out = [];
   for (const l of ls) {
     const t = l.match(TIME_RE);
     if (!t) continue;
+    // 배드민턴은 110분 수업이다. 두 단 이미지의 OCR은 옆 단(기구필라테스 50분)이 섞이므로 짧은 시간은 버리고,
+    // 같은 시간의 개인레슨 행도 한 번만 넣는다.
+    if ((+t[3] * 60 + +t[4]) - (+t[1] * 60 + +t[2]) < 90 || out.some(o => o.hour === +t[1])) continue;
     const d = l.match(/\(([월화수목금토일,·\s]+)\)/);
     out.push({ hour: +t[1], time: `${t[1].padStart(2, '0')}:${t[2]}~${t[3].padStart(2, '0')}:${t[4]}`, days: d ? d[1].replace(/\s/g, '') : null });
   }

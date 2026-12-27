@@ -3,11 +3,13 @@
  * 성남 10월 일일자유이용 안내(헬스장 칸에 "일일자유이용 불가"가 있는 표)로
  *  - 헬스장 칸 내용을 수영장 휴장이라고 한 주장은 false,
  *  - 실제 정기휴장(10/11)은 true 로 판정해야 한다.
- * 실행: ANTHROPIC_API_KEY=… node scripts/test/verify-claims.live.js  (워크플로 수동 실행 test_script로도 가능)
+ * 실행: NOTICE_USE_AI=1 ANTHROPIC_API_KEY=… node scripts/test/verify-claims.live.js  (둘 중 하나라도 없으면 건너뜀)
  */
 import { collectPosts } from '../notice-sources.js';
 import { collectPostImages } from '../notice-extract.js';
-import { verifyClaims } from '../notice-ai.js';
+import { aiEnabled, verifyClaims } from '../notice-ai.js';
+
+if (!aiEnabled()) { console.log('AI 미사용(NOTICE_USE_AI·API 키 없음) — 테스트 건너뜀'); process.exit(0); }
 
 const { posts } = await collectPosts({ log: () => {} });
 const post = posts.find(p => p.key === 'spo02:0002475');

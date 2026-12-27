@@ -19,7 +19,7 @@ import { homedir } from 'os';
 import { dirname, join } from 'path';
 import { collectPosts, htmlToText } from './notice-sources.js';
 import { extractPostText, collectPostImages } from './notice-extract.js';
-import { interpretNotice, verifyClaims, estimateCost, NOTICE_MODEL } from './notice-ai.js';
+import { aiEnabled, interpretNotice, verifyClaims, estimateCost, NOTICE_MODEL } from './notice-ai.js';
 
 export const STATE_PATH = process.env.NOTICE_STATE || join(homedir(), '.swim-notice', 'state.json');
 const LOOKBACK_DAYS = +(process.env.NOTICE_LOOKBACK_DAYS || 45);
@@ -160,7 +160,7 @@ function saveState(state) {
 export async function watchNotices({ site, log = console.log, today = new Date() } = {}) {
   // 2026-10-07: API는 쓰지 않는다(사용자 결정). 새 운영 관련 글은 'no-key'(= 안 읽음)로 쌓고 제목만 텔레그램으로 알린다.
   // 사람이 Claude에게 확인을 맡기면 읽고 'manual-ok'로 바꾼다(scripts/notice-mark-read.js). 다시 쓰려면 NOTICE_USE_AI=1.
-  const hasKey = process.env.NOTICE_USE_AI === '1' && !!process.env.ANTHROPIC_API_KEY;
+  const hasKey = aiEnabled();
   const prev = loadState();
   const firstRun = !prev;
   const state = prev || { version: 1, posts: {} };

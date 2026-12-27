@@ -40,9 +40,9 @@ const YOUTH_META = [
 ];
 
 // 수정유스센터: 신축 건물 시범운영 중(2026-07-25~별도 공지시까지). 정식 운영시간안내
-// 페이지(fmcs/32)에는 아직 수영장 시간표가 반영되지 않아, 위 3곳과 같은 표 파싱이 불가능함.
+// 페이지(fmcs/32)보다 공지가 먼저 바뀌므로 공지를 근거로 삼는다.
 // 대신 공지사항 게시판(fmcs/22)을 감시 → 수영 관련 공지가 바뀌면(일정 변경/종료 등) 수동 검토.
-// 정식 페이지에 시간표가 등장하면(=정식 운영 전환) 별도로 알림 → 그때 YOUTH_META로 승격.
+// 정식 페이지에도 시간표가 실렸다(2026-12 확인) → knownOfficialSlots와 달라지면 알림.
 //
 // 감시 방식: 예전엔 '게시판 맨 위 글'이 우리 근거 공지인지만 봤는데, 이 게시판은 수영장과
 // 무관한 '수진동글'(청소년자유이용공간) 공지가 수시로 올라와 근거 공지를 아래로 밀어낸다.
@@ -53,12 +53,19 @@ const SUJEONG_NOTICE = {
   name: '수정유스센터',
   boardUrl: 'https://www.snyouth.or.kr/fmcs/22',
   officialUrl: 'https://www.snyouth.or.kr/fmcs/32',
-  knownActionValue: '7328334a4cc9faa679e34190215a7e1a',
-  knownTitle: '수정유스센터 수영장 시범운영(일일 자유수영) 일정 안내',
+  knownActionValue: 'd4937054bd65a6b27ca14684f7af1729',
+  knownTitle: '2027년 1월 수영 프로그램 운영 안내(기초반 모집 포함)',
+  // 정식 페이지(fmcs/32)에 실린 시간표(2026-12-27 확인: 12월 운영분). 페이지가 이와 달라지면 알린다.
+  // 1월 시간표는 공지로 먼저 나와 index.html에 반영돼 있다 → 페이지가 1월분으로 바뀌면 여기만 맞추면 된다.
+  knownOfficialSlots: ['10:00~10:50','11:00~11:50','12:00~12:50','09:00~10:30','11:00~12:30','13:30~15:00','15:30~17:00'],
   // 이미 확인을 마친 '수영' 포함 공지. 목록에 이 밖의 수영 공지가 뜨면 = 진짜 신호(종료·시간 변경 등).
   ackNotices: [
-    '7328334a4cc9faa679e34190215a7e1a', // 시범운영(일일 자유수영) 일정 안내 = 우리 사이트 근거
+    '7328334a4cc9faa679e34190215a7e1a', // 시범운영(일일 자유수영) 일정 안내(2026-07)
     '811bd591d4aa7ae13504825f83f9412b', // 수정유스센터 수영장 운영 관련 안내(개장 예고, 2026-06)
+    'a7480b97314a1c1d1d44a6d6cec97876', // 2026. 11월 수영 프로그램 운영
+    '1a21b5db7819c36adb143937babc9628', // 2026년 11월 수영 기초반 추첨결과(운영 무관)
+    '8efdac0865cda188d61e507e59587fb1', // 2026. 12월 수영 프로그램 운영
+    'd4937054bd65a6b27ca14684f7af1729', // 2027년 1월 수영 프로그램 운영 안내 = 우리 사이트 근거
   ],
 };
 
@@ -466,10 +473,13 @@ function diffSujeongNotice(cfg, crawled) {
     });
   }
 
-  if (crawled.officialSlots.length > 0) {
+  // 시간표를 못 뽑은 날(페이지 일시 오류)은 비교하지 않는다(오탐 방지)
+  const key = a => [...a].sort().join(', ');
+  if (crawled.officialSlots.length > 0 && key(crawled.officialSlots) !== key(cfg.knownOfficialSlots)) {
     changes.push({
       field: 'officialPage',
-      desc: `정식 운영시간안내 페이지에 시간표 등장(${crawled.officialSlots.length}개 슬롯) — 정식 운영 전환 가능성, 표준 유스센터 파싱으로 전환 검토 ${cfg.officialUrl}`,
+      old: cfg.knownOfficialSlots, new: crawled.officialSlots,
+      desc: `정식 운영시간안내 페이지 시간표 변경: ${key(cfg.knownOfficialSlots)} → ${key(crawled.officialSlots)} — 사이트와 같은지 확인 ${cfg.officialUrl}`,
     });
   }
 

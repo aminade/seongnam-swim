@@ -15,7 +15,7 @@ on:
         type: string
         default: ''
       test_script:
-        description: '테스트: scripts/test/ 아래 이 파일만 실행하고 끝(예 verify-claims.live.js)'
+        description: '테스트: scripts/test/ 아래 이 파일만 실행하고 끝(예 notice-compare.test.js)'
         type: string
         default: ''
 
@@ -66,17 +66,14 @@ jobs:
         with:
           node-version: '22'
 
-      # 공지 해석용 Claude SDK(scripts/package.json). 사이트(Vercel) 배포와 섞이지 않게 scripts/ 안에 둔다.
+      # notice-ai.js가 불러오는 SDK(scripts/package.json). AI는 꺼져 있지만 import 때문에 설치는 필요하다. 사이트(Vercel) 배포와 섞이지 않게 scripts/ 안에 둔다.
       - name: 스크립트 의존성 설치
         run: npm ci --prefix scripts --no-audit --no-fund
 
-      # 수동 실행 전용: 지정한 테스트 스크립트만 돌리고 이후 단계는 모두 건너뛴다(API 키가 필요한 실전 테스트용).
+      # 수동 실행 전용: 지정한 테스트 스크립트만 돌리고 이후 단계는 모두 건너뛴다.
       - name: 테스트 스크립트 실행
         if: inputs.test_script != ''
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          ANTHROPIC_WORKSPACE_ID: ${{ secrets.ANTHROPIC_WORKSPACE_ID }}
-          NOTICE_MODEL: claude-sonnet-5
           TEST_SCRIPT: ${{ inputs.test_script }}
         run: |
           [[ "$TEST_SCRIPT" =~ ^[a-zA-Z0-9._-]+\.js$ ]] || { echo "잘못된 파일명"; exit 1; }

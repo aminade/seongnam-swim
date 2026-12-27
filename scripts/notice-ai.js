@@ -2,7 +2,9 @@
  * 공지 텍스트 → 구조화된 운영 정보 (Claude API, 기본 모델 Sonnet 5).
  * 이미지/PDF는 보내지 않고, notice-extract.js가 로컬에서 뽑은 텍스트만 보낸다(비용 최소).
  *
- * 환경변수: ANTHROPIC_API_KEY (없으면 {ok:false, reason:'no-key'} → 호출부에서 "직접 확인"으로 강등)
+ * 기본은 꺼짐: NOTICE_USE_AI=1 이고 ANTHROPIC_API_KEY 도 있을 때만 API를 부른다. 아니면 키가 만료됐든 없든
+ *   호출 없이 {ok:false, reason:'no-key'} → 호출부에서 "직접 확인"(링크 안내)으로 처리한다.
+ * 환경변수: NOTICE_USE_AI, ANTHROPIC_API_KEY
  *           NOTICE_MODEL (기본 claude-sonnet-5)
  *           ANTHROPIC_WORKSPACE_ID (선택: 워크스페이스에 속하지 않은 조직 키일 때만 필요)
  */
@@ -11,6 +13,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { z } from 'zod';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 
+export const aiEnabled = () => process.env.NOTICE_USE_AI === '1' && !!process.env.ANTHROPIC_API_KEY;
 export const NOTICE_MODEL = process.env.NOTICE_MODEL || 'claude-sonnet-5';
 
 // 모델별 100만 토큰당 단가(USD). 사용액을 '추정'해 잔액 경고에 쓴다(정확한 청구액은 콘솔 기준).
@@ -70,7 +73,7 @@ const SYSTEM = `너는 성남시 공공 수영장 공지를 읽어 "자유수영
 
 let client;
 export async function interpretNotice({ poolName, title, date, text }) {
-  if (!process.env.ANTHROPIC_API_KEY) return { ok: false, reason: 'no-key' };
+  if (!aiEnabled()) return { ok: false, reason: 'no-key' };
   // 워크스페이스에 속하지 않은(조직 단위) 키는 어느 워크스페이스로 쓸지 헤더로 알려줘야 한다.
   const ws = process.env.ANTHROPIC_WORKSPACE_ID;
   client ??= new Anthropic(ws ? { defaultHeaders: { 'anthropic-workspace-id': ws } } : {});
@@ -114,7 +117,7 @@ const Verdicts = z.object({
   })),
 });
 export async function verifyClaims({ poolName, title, images, claims }) {
-  if (!process.env.ANTHROPIC_API_KEY) return { ok: false, reason: 'no-key' };
+  if (!aiEnabled()) return { ok: false, reason: 'no-key' };
   const ws = process.env.ANTHROPIC_WORKSPACE_ID;
   client ??= new Anthropic(ws ? { defaultHeaders: { 'anthropic-workspace-id': ws } } : {});
   const list = claims.map((c, i) => `${i}. ${c}`).join('\n');
